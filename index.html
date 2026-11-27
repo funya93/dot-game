@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOT — Mini Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <header class="game-header">
+      <h1>DOT<span>.</span></h1>
+      <p>COLLECT THE LIGHT</p>
+    </header>
+
+    <div class="stats">
+      <div>DOTS <strong id="score">0 / 10</strong></div>
+      <div>LIVES <strong id="lives">♥ ♥ ♥</strong></div>
+    </div>
+
+    <div id="game-field">
+      <div id="player">
+  <span class="pupils"></span>
+  <span class="legs"></span>
+</div>
+      <div id="message">
+        <h2>DOT</h2>
+        <p>Собери 10 светящихся точек</p>
+        <button id="start">START GAME</button>
+      </div>
+    </div>
+
+    <p class="hint">MOVE: WASD / ARROWS</p>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

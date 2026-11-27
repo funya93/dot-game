@@ -1,0 +1,625 @@
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: #11120f;
+  color: #e9e9dc;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.game {
+  width: 600px;
+  max-width: 95%;
+}
+
+.game-header {
+  margin-bottom: 30px;
+}
+
+.game-header h1 {
+  font-size: 64px;
+  letter-spacing: -4px;
+}
+
+.game-header h1 span {
+  color: #E95B45;
+}
+
+.game-header p {
+  color: #77796e;
+  font-size: 11px;
+  letter-spacing: 4px;
+  margin-top: 5px;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-between;
+  color: #888a80;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.stats strong {
+  color: #FFC21A;
+  margin-left: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  text-shadow: 0 0 8px rgba(255, 194, 26, 0.25);
+}
+
+#game-field {
+  --tile-size: 160px;
+
+  width: 100%;
+  height: 400px;
+  position: relative;
+  overflow: hidden;
+
+  background: #292044;
+  border: 2px solid #20101B;
+  border-radius: 18px;
+
+  box-shadow: 6px 6px 0 #20101B;
+  isolation: isolate;
+}
+
+#player {
+  width: 18px;
+  height: 18px;
+  background: #c7ff54;
+  border-radius: 50%;
+  position: absolute;
+  display: none;
+  box-shadow: 0 0 20px #c7ff54;
+  z-index: 2;
+}
+
+#message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: rgba(17, 18, 15, 0.88);
+  gap: 18px;
+  text-align: center;
+}
+
+#message h2 {
+  font-size: 48px;
+  letter-spacing: -2px;
+}
+
+#message p {
+  color: #a0a294;
+  font-size: 14px;
+}
+
+button {
+  background: #F2D98A;
+  color: #25251F;
+  border: none;
+  padding: 13px 30px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: #E8C96F;
+  transform: scale(1.04);
+}
+
+.hint {
+  color: #77796e;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-align: center;
+  margin-top: 15px;
+}
+
+@keyframes damageBlink {
+  0%, 100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.15;
+  }
+}
+
+#player.invulnerable {
+  animation: damageBlink 0.2s linear infinite;
+}
+
+@keyframes screenShake {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-5px, 2px);
+  }
+  40% {
+    transform: translate(5px, -2px);
+  }
+  60% {
+    transform: translate(-4px, 1px);
+  }
+  80% {
+    transform: translate(4px, -1px);
+  }
+}
+
+#game-field.shake {
+  animation: screenShake 0.25s ease;
+}
+body {
+  background: #F2EBDD;
+  color: #25251F;
+}
+
+
+/* Наш главный герой — больше не просто точка */
+
+#player {
+  
+  width: 42px;
+  height: 41px;
+  background: #FFC21A;
+  border-radius: 38% 38% 48% 48% / 68% 68% 32% 32%;
+  box-shadow: 2px 3px 0 #20101B;
+  transform: rotate(-8deg);
+  position: absolute;
+  display: none;
+  z-index: 2;
+}
+
+/* Глазки */
+
+#player::before {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 14px;
+  background: #FFF9E9;
+  border-radius: 50%;
+  left: 7px;
+  top: 8px;
+  box-shadow: 13px 1px 0 #FFF9E9;
+}
+
+#player .pupils {
+  position: absolute;
+  width: 8px;
+  height: 10px;
+  background: #20101B;
+  border-radius: 50%;
+  left: 13px;
+  top: 10px;
+  box-shadow: 13px 1px 0 #20101B;
+  z-index: 2;
+}
+
+#player .pupils::after {
+  content: "";
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: white;
+  border-radius: 50%;
+  left: 1px;
+  top: 1px;
+  box-shadow: 11px 1px 0 white;
+}
+
+#player::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 7px;
+  border-bottom: 1px solid #20101B;
+  border-radius: 90%;
+  left: 18px;
+  top: 17px;
+}
+
+@keyframes idleWiggle {
+  0%, 100% {
+    transform: rotate(-8deg) scale(1);
+  }
+  50% {
+    transform: rotate(5deg) scale(1.04);
+  }
+}
+
+#player {
+  animation: idleWiggle 1.5s ease-in-out infinite;
+}
+
+@keyframes squishy {
+  0%, 100% {
+    border-radius: 45% 45% 38% 38% / 30% 30% 65% 65%;
+  }
+  50% {
+    border-radius: 40% 50% 42% 35% / 35% 30% 60% 65%;
+  }
+}
+
+@keyframes starFloat {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(15deg) scale(1.15);
+  }
+}
+
+#player .legs {
+  position: absolute;
+  left: 0;
+  bottom: -7px;
+  width: 100%;
+  height: 18px;
+  z-index: -1;
+}
+
+#player .legs {
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 12px;
+  z-index: -1;
+}
+
+#player .legs::before,
+#player .legs::after {
+  content: "";
+  position: absolute;
+  width: 11px;
+  height: 6px;
+  background: #FFC21A;
+  border: 1px solid #20101B;
+  border-radius: 30% 40% 55% 55%;
+  bottom: 0;
+}
+
+#player .legs::before {
+  left: 0;
+  transform: rotate(25deg);
+}
+
+#player .legs::after {
+  right: 0;
+  transform: rotate(-25deg);
+}
+
+@keyframes walkLeft {
+  0%, 100% {
+    transform: rotate(25deg) translateY(0);
+  }
+  50% {
+    transform: rotate(5deg) translateY(-3px);
+  }
+}
+
+@keyframes walkRight {
+  0%, 100% {
+    transform: rotate(-25deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-5deg) translateY(-3px);
+  }
+}
+
+/* Включаем походку */
+
+#player.walking .legs::before {
+  animation: walkLeft 0.2s ease-in-out infinite;
+}
+
+#player.walking .legs::after {
+  animation: walkRight 0.2s ease-in-out infinite;
+}
+
+.enemy {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+
+  background: #827589;
+
+  clip-path: polygon(
+    50% 0%, 58% 7%, 65% 2%, 71% 11%,
+    80% 8%, 83% 18%, 93% 20%, 91% 30%,
+    100% 38%, 94% 47%, 100% 55%, 92% 63%,
+    95% 73%, 85% 78%, 84% 89%, 73% 87%,
+    65% 98%, 56% 92%, 47% 100%, 40% 91%,
+    29% 96%, 26% 86%, 16% 87%, 16% 76%,
+    5% 71%, 11% 61%, 0% 52%, 8% 43%,
+    2% 33%, 13% 27%, 10% 16%, 22% 16%,
+    29% 5%, 39% 10%
+  );
+
+  filter:
+    drop-shadow(2px 3px 0 #20101B)
+    drop-shadow(0 0 3px rgba(130, 117, 137, 0.3));
+
+  z-index: 1;
+}
+
+/* Глазки врага */
+
+.enemy::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+
+  background:
+    /* Левая нахмуренная бровь */
+    linear-gradient(25deg,
+      transparent 40%,
+      #20101B 43% 60%,
+      transparent 63%
+    ) 14px 9px / 14px 5px no-repeat,
+
+    /* Правая нахмуренная бровь */
+    linear-gradient(-25deg,
+      transparent 40%,
+      #20101B 43% 60%,
+      transparent 63%
+    ) 33px 9px / 14px 5px no-repeat,
+
+    /* Блики */
+    radial-gradient(circle 2px at 24px 18px, white 98%, transparent 100%),
+    radial-gradient(circle 2px at 39px 18px, white 98%, transparent 100%),
+
+    /* Зрачки */
+    radial-gradient(ellipse 5px 7px at 26px 22px, #20101B 98%, transparent 100%),
+    radial-gradient(ellipse 5px 7px at 41px 22px, #20101B 98%, transparent 100%),
+
+    /* Белки */
+    radial-gradient(ellipse 8px 10px at 25px 22px, #FFF9F4 98%, transparent 100%),
+    radial-gradient(ellipse 8px 10px at 40px 22px, #FFF9F4 98%, transparent 100%);
+}
+
+.enemy {
+  --face-color: #20101B;
+}
+
+.enemy .brow-left,
+.enemy .brow-right {
+  position: absolute;
+}
+
+.enemy {
+  --brow: #20101B;
+}
+
+.enemy .face {
+  display: none;
+}
+
+/* Злая мордашка */
+
+.enemy::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 8px;
+  left: 18px;
+  top: 32px;
+  z-index: 3;
+
+  background: #20101B;
+  clip-path: polygon(
+    0 0,
+    50% 65%,
+    100% 0,
+    90% 0,
+    50% 100%,
+    10% 0
+  );
+}
+
+#lives {
+  color: #F08BAA;
+}
+
+/* Контейнер звезды */
+.star {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Свечение вокруг звезды */
+.star::before {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  left: -6px;
+  top: -6px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(117, 201, 245, 0.9),
+    rgba(85, 155, 203, 0.35) 45%,
+    transparent 75%
+  );
+  filter: blur(4px);
+  z-index: 0;
+}
+
+/* Сама звезда */
+.star-shape {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  background: #559BCB;
+
+  clip-path: polygon(
+    50% 0%,
+    63% 35%,
+    100% 38%,
+    73% 62%,
+    82% 100%,
+    50% 78%,
+    18% 100%,
+    27% 62%,
+    0% 38%,
+    37% 35%
+  );
+
+  animation: starFloat 2s ease-in-out infinite;
+  z-index: 1;
+}
+
+
+#game-field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+
+  background:
+    radial-gradient(
+      ellipse at 25% 20%,
+      rgba(126, 104, 170, 0.18),
+      transparent 65%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 77px,
+      #17142D 78px,
+      #17142D 81px,
+      transparent 82px,
+      transparent 160px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 77px,
+      #17142D 78px,
+      #17142D 81px,
+      transparent 82px,
+      transparent 160px
+    ),
+    repeating-conic-gradient(
+      from 0deg,
+      #30264F 0% 25%,
+      #382B59 0% 50%
+    );
+
+  background-size:
+    100% 100%,
+    160px 160px,
+    160px 160px,
+    160px 160px;
+
+  opacity: 0.95;
+}
+
+/* Внешний вид врага-охотника */
+
+.enemy.hunter {
+  background: #A66B78;
+
+  filter:
+    drop-shadow(2px 3px 0 #20101B)
+    drop-shadow(0 0 7px rgba(201, 79, 85, 0.5));
+}
+
+
+/* Особые звёзды */
+
+.star.heal::before {
+  background: radial-gradient(
+    circle,
+    rgba(240, 139, 170, 0.95),
+    transparent 75%
+  );
+}
+
+.star.gold::before {
+  background: radial-gradient(
+    circle,
+    rgba(255, 194, 26, 0.95),
+    transparent 75%
+  );
+}
+
+.star.slow::before {
+  background: radial-gradient(
+    circle,
+    rgba(167, 139, 250, 0.95),
+    transparent 75%
+  );
+}
+
+.star-shape.heal {
+  background: #F08BAA;
+}
+
+.star-shape.gold {
+  background: #FFC21A;
+}
+
+.star-shape.slow {
+  background: #A78BFA;
+}
+
+/* Опасная плитка */
+
+.hazard-zone {
+  position: absolute;
+  width: var(--tile-size);
+  height: var(--tile-size);
+  pointer-events: none;
+  z-index: 1;
+
+  background: rgba(201, 79, 85, 0.18);
+  border: 2px solid rgba(201, 79, 85, 0.55);
+  border-radius: 8px;
+}
+
+.hazard-zone.warning {
+  animation: hazardWarning 0.45s ease-in-out infinite alternate;
+}
+
+.hazard-zone.active {
+  background: rgba(235, 65, 75, 0.55);
+  border-color: #FF5964;
+  box-shadow:
+    inset 0 0 20px rgba(255, 70, 80, 0.5),
+    0 0 18px rgba(255, 70, 80, 0.65);
+}
+
+@keyframes hazardWarning {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
