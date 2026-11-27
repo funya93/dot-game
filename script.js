@@ -130,6 +130,7 @@ function takeDamage() {
   setTimeout(() => field.classList.remove("shake"), 250);
 
   lives--;
+  playDamageSound();
   updateStats();
 
   playerX = fieldWidth() / 2;
@@ -185,6 +186,7 @@ createEnemy(
 
   updateStats();
   playing = true;
+  startMusic();
 
   cancelAnimationFrame(animationId);
   gameLoop();
@@ -281,15 +283,22 @@ playerY = Math.max(0, Math.min(fieldHeight() - player.offsetHeight - 8, playerY)
     dot.remove();
     dots.splice(index, 1);
 
-    if (type === "gold") {
-      score += 3;
-    } else if (type === "heal") {
-      lives = Math.min(3, lives + 1);
-    } else if (type === "slow") {
-      slowUntil = Date.now() + 4000;
-    } else {
-      score++;
-    }
+   if (type === "gold") {
+  score += 3;
+  playGoldSound();
+
+} else if (type === "heal") {
+  lives = Math.min(3, lives + 1);
+  playHealSound();
+
+} else if (type === "slow") {
+  slowUntil = Date.now() + 4000;
+  playCollectSound();
+
+} else {
+  score++;
+  playCollectSound();
+}
 
     createDot();
     updateStats();
@@ -368,6 +377,12 @@ if (Math.hypot(dx, dy) < 22 && canBeHit) {
 
 function endGame(won) {
   playing = false;
+  stopMusic();
+  if (won) {
+  playWinSound();
+} else {
+  playLoseSound();
+}
 
   message.style.display = "flex";
   message.innerHTML = `
@@ -392,3 +407,162 @@ document.addEventListener("keyup", event => {
 });
 
 startButton.addEventListener("click", startGame);
+
+  // ==========================
+// ЗВУКОВАЯ СИСТЕМА DOT
+// ==========================
+
+let soundEnabled = true;
+let audioContext = null;
+
+const soundButton = document.getElementById("sound-toggle");
+
+// Создаём аудиоконтекст
+function getAudioContext() {
+  if (!audioContext) {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    audioContext = new AudioContextClass();
+  }
+
+  if (audioContext.state === "suspended") {
+    audioContext.resume();
+  }
+
+  return audioContext;
+}
+
+// Создаём отдельный звук
+function playTone(frequency, duration, type = "sine", volume = 0.15, delay = 0) {
+  if (!soundEnabled) return;
+
+  const audio = getAudioContext();
+  const oscillator = audio.createOscillator();
+  const gain = audio.createGain();
+
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(
+    frequency,
+    audio.currentTime + delay
+  );
+
+  gain.gain.setValueAtTime(0, audio.currentTime + delay);
+  gain.gain.linearRampToValueAtTime(
+    volume,
+    audio.currentTime + delay + 0.01
+  );
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    audio.currentTime + delay + duration
+  );
+
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+
+  oscillator.start(audio.currentTime + delay);
+  oscillator.stop(audio.currentTime + delay + duration);
+}
+
+// Тестовый звук
+function playTestSound() {
+  playTone(660, 0.12, "sine", 0.12);
+  playTone(880, 0.18, "sine", 0.12, 0.12);
+}
+
+// Звук сбора обычной звезды
+function playCollectSound() {
+  playTone(660, 0.1, "sine", 0.12);
+  playTone(880, 0.15, "sine", 0.1, 0.08);
+}
+
+// Звук сердечка
+function playHealSound() {
+  playTone(523, 0.15, "sine", 0.12);
+  playTone(659, 0.15, "sine", 0.12, 0.12);
+  playTone(784, 0.25, "sine", 0.12, 0.24);
+}
+
+// Звук золотой звезды
+function playGoldSound() {
+  playTone(784, 0.12, "triangle", 0.13);
+  playTone(988, 0.12, "triangle", 0.13, 0.1);
+  playTone(1175, 0.2, "triangle", 0.13, 0.2);
+}
+
+// Звук получения урона
+function playDamageSound() {
+  playTone(180, 0.25, "sawtooth", 0.1);
+  playTone(110, 0.3, "sawtooth", 0.08, 0.12);
+}
+
+// Звук победы
+function playWinSound() {
+  playTone(523, 0.2, "sine", 0.12);
+  playTone(659, 0.2, "sine", 0.12, 0.18);
+  playTone(784, 0.2, "sine", 0.12, 0.36);
+  playTone(1047, 0.4, "sine", 0.12, 0.54);
+}
+
+// Звук проигрыша
+function playLoseSound() {
+  playTone(392, 0.25, "triangle", 0.1);
+  playTone(330, 0.3, "triangle", 0.1, 0.2);
+  playTone(262, 0.45, "triangle", 0.1, 0.4);
+}
+
+// Переключатель звука
+soundButton.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  soundButton.textContent = soundEnabled ? "ЗВУК: ВКЛ" : "ЗВУК: ВЫКЛ";
+
+  if (soundEnabled) {
+    playTestSound();
+    if (playing) startMusic();
+  } else {
+    stopMusic();
+  }
+});
+
+let musicTimer = null;
+let musicStep = 0;
+
+const melody = [
+  523, 659, 784, 659,
+  587, 698, 880, 698,
+  523, 659, 784, 1047,
+  880, 784, 659, 587
+];
+
+function playMusicNote() {
+  if (!soundEnabled || !playing) return;
+
+  const audio = getAudioContext();
+  const note = melody[musicStep % melody.length];
+
+  playTone(note, 0.12, "square", 0.035);
+
+  if (musicStep % 4 === 0) {
+    playTone(note / 2, 0.18, "triangle", 0.045);
+  }
+
+  musicStep++;
+}
+
+function startMusic() {
+  stopMusic();
+
+  if (!soundEnabled) return;
+
+  musicStep = 0;
+  playMusicNote();
+
+  musicTimer = setInterval(playMusicNote, 180);
+}
+
+function stopMusic() {
+  if (musicTimer !== null) {
+    clearInterval(musicTimer);
+    musicTimer = null;
+  }
+}

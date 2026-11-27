@@ -557,8 +557,11 @@ body {
   background: radial-gradient(
     circle,
     rgba(240, 139, 170, 0.95),
+    rgba(240, 139, 170, 0.3) 50%,
     transparent 75%
   );
+
+  filter: blur(5px);
 }
 
 .star.gold::before {
@@ -577,8 +580,38 @@ body {
   );
 }
 
+/* Сердечко лечения */
 .star-shape.heal {
   background: #F08BAA;
+
+  clip-path: none;
+  width: 16px;
+  height: 16px;
+
+  position: relative;
+  transform: rotate(-45deg);
+  border-radius: 2px;
+}
+
+/* Две верхние округлые части сердца */
+.star-shape.heal::before,
+.star-shape.heal::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: #F08BAA;
+  border-radius: 50%;
+}
+
+.star-shape.heal::before {
+  top: -8px;
+  left: 0;
+}
+
+.star-shape.heal::after {
+  left: 8px;
+  top: 0;
 }
 
 .star-shape.gold {
@@ -622,4 +655,88 @@ body {
   to {
     opacity: 0.9;
   }
+}
+
+/* Главное меню */
+
+#message {
+  background: rgba(41, 32, 68, 0.94);
+  z-index: 10;
+  padding: 20px;
+}
+
+.menu-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.menu-content h2 {
+  color: #FFC21A;
+  font-size: 76px;
+  letter-spacing: -5px;
+}
+
+.menu-content h2 span {
+  color: #F08BAA;
+}
+
+.menu-subtitle {
+  color: #F2D98A;
+  font-size: 12px;
+  letter-spacing: 5px;
+  font-weight: bold;
+}
+
+.menu-description {
+  color: #E5D9EC;
+  font-size: 14px;
+}
+
+.menu-content button {
+  margin-top: 12px;
+  background: #FFC21A;
+  color: #292044;
+  padding: 15px 32px;
+  border: 2px solid #20101B;
+  box-shadow: 4px 4px 0 #20101B;
+  font-size: 13px;
+}
+
+.menu-content button:hover {
+  background: #F08BAA;
+}
+
+.menu-record {
+  margin-top: 12px;
+  color: #F08BAA;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.menu-controls {
+  color: #C8BBD6;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+/* Переключатель звука */
+
+.sound-toggle {
+  background: transparent;
+  color: #E5D9EC;
+  border: 1px solid rgba(229, 217, 236, 0.4);
+  box-shadow: none;
+  padding: 9px 18px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 4px;
+}
+
+.sound-toggle:hover {
+  background: rgba(240, 139, 170, 0.15);
+  transform: none;
 }
