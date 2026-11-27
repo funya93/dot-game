@@ -7,7 +7,9 @@
     <strong>▶ PLAY DOT</strong>
   </a>
 </p>
-
+<p align="center">
+  <img src="./dot-gameplay.png" alt="DOT gameplay" width="800">
+</p>
 ---
 
 ### About the game
